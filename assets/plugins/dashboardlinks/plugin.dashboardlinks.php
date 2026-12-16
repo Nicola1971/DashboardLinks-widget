@@ -13,7 +13,10 @@ global $_lang;
 
 $e = &$modx->event;
 
-// Parametri con default (PHP 8)
+// Tabler SVG icons are available on Evo 3.x (svg() helper)
+$hasSvg = function_exists('svg');
+
+// Parameters with defaults (PHP 8)
 $wdgVisibility = trim((string)($wdgVisibility ?? 'All'));
 $ThisRole      = trim((string)($ThisRole ?? ''));
 $ThisUser      = trim((string)($ThisUser ?? ''));
@@ -23,11 +26,11 @@ $wdgposition   = (int)($wdgposition ?? 1);
 $wdgsizex      = (string)($wdgsizex ?? '6');
 $WidgetChunk   = trim((string)($WidgetChunk ?? 'tpl_Dashboard_CustomLinks'));
 
-// Ruolo e utente del manager
+// Manager role and user
 $role = (string)($_SESSION['mgrRole'] ?? '');
 $user = (string)($_SESSION['mgrShortname'] ?? '');
 
-// Visibilità
+// Visibility
 $show = true;
 switch ($wdgVisibility) {
     case 'AdminOnly':     $show = ($role === '1'); break;
@@ -39,66 +42,40 @@ if (!$show) {
     return;
 }
 
-/*
- * Evo 3.6+ non carica più Font Awesome: usa le icone "evo-icon" (Tabler).
- * In quel caso le classi fa-* del chunk vengono convertite in evo-icon-*.
- */
-$useEvoIcons = is_file(MODX_MANAGER_PATH . 'media/style/common/icons/manager-icons.css');
-
-if (!function_exists('dashboardLinksFaToEvo')) {
-    function dashboardLinksFaToEvo(string $classes): string
+if (!function_exists('dashboardLinksTabler')) {
+    // Tabler icon name (without "tabler-") -> SVG markup; empty string if not available
+    function dashboardLinksTabler(string $name): string
     {
-        // nomi Font Awesome 4 senza equivalente diretto in evo-icon
-        static $alias = [
-            'cog' => 'settings', 'cogs' => 'settings', 'gear' => 'settings', 'gears' => 'settings',
-            'wrench' => 'tool', 'magic' => 'tool', 'tachometer' => 'dashboard',
-            'picture-o' => 'photo-scan', 'image' => 'photo-scan', 'photo' => 'photo-scan', 'file-image-o' => 'photo-scan',
-            'list-alt' => 'list-details', 'power-off' => 'logout', 'sign-out' => 'logout', 'sign-in' => 'login',
-            'file-o' => 'file', 'file-text' => 'file', 'file-text-o' => 'file', 'files-o' => 'files',
-            'folder-o' => 'folder', 'folder-open-o' => 'folder-open',
-            'pencil-square-o' => 'edit', 'pencil-square' => 'edit',
-            'th' => 'layout-grid', 'th-large' => 'layout-grid', 'cubes' => 'packages', 'cube' => 'cube',
-            'key' => 'lock', 'unlock' => 'lock-open', 'envelope' => 'mail', 'envelope-o' => 'mail',
-            'globe' => 'world', 'question-circle' => 'help-circle', 'shopping-cart' => 'building-store',
-            'bar-chart' => 'chart-bar', 'line-chart' => 'chart-line', 'newspaper-o' => 'news',
-            'comments' => 'messages', 'comment' => 'messages', 'times' => 'x', 'close' => 'x',
-            'trash-o' => 'trash', 'user-circle-o' => 'user-circle', 'user-secret' => 'user-shield',
-            'floppy-o' => 'device-floppy', 'save' => 'device-floppy', 'clock-o' => 'clock',
-            'calendar-o' => 'calendar', 'star-o' => 'star', 'external-link-square' => 'external-link',
-        ];
-        $out = [];
-        foreach (preg_split('/\s+/', trim($classes)) as $c) {
-            if ($c === 'fa' || $c === 'fas' || $c === 'far' || $c === 'fab') {
-                $out[] = 'evo-icon';
-            } elseif (strpos($c, 'fa-') === 0) {
-                $name  = substr($c, 3);
-                $out[] = 'evo-icon-' . ($alias[$name] ?? $name);
-            } else {
-                $out[] = $c;
-            }
+        if ($name === '' || !function_exists('svg')) {
+            return '';
         }
-        return implode(' ', array_unique($out));
+        try {
+            return (string)svg('tabler-' . $name)->toHtml();
+        } catch (\Throwable $t) {
+            return '';
+        }
     }
 }
 
 switch ($e->name) {
 
     case 'OnManagerWelcomeHome':
-        // id del plugin
+        // plugin id
         $pluginName = $modx->db->escape($e->activePlugin);
         $result     = $modx->db->select('id', $modx->getFullTableName('site_plugins'), "name='{$pluginName}' AND disabled=0");
         $pluginid   = (int)$modx->db->getValue($result);
         $widgetId   = 'DashboardLinks' . $pluginid;
 
-        // Pulsante configurazione
-        $cfgIcon = $useEvoIcons ? 'evo-icon evo-icon-settings' : 'fa fa-cog';
+        // Configuration button
         $button_pl_config = '';
         if ($modx->hasPermission('edit_plugin') && $pluginid > 0) {
+            $cfgIcon  = dashboardLinksTabler('settings');
+            $cfgIcon  = $cfgIcon !== '' ? $cfgIcon : '<i class="fa fa-cog"></i>';
             $cfgLabel = htmlspecialchars($_lang['settings_config'] ?? 'Configuration', ENT_QUOTES, 'UTF-8');
-            $button_pl_config = '<a data-toggle="tooltip" href="javascript:;" title="' . $cfgLabel . '" class="text-muted pull-right float-right" onclick="parent.modx.popup({url:\'' . MODX_MANAGER_URL . '?a=102&id=' . $pluginid . '&tab=1\',title1:\'' . $cfgLabel . '\',icon:\'fa-cog\',iframe:\'iframe\',selector2:\'#tabConfig\',position:\'center center\',width:\'80%\',height:\'80%\',hide:0,hover:0,overlay:1,overlayclose:1})"><i class="' . $cfgIcon . '"></i></a>';
+            $button_pl_config = '<a data-toggle="tooltip" href="javascript:;" title="' . $cfgLabel . '" class="text-muted pull-right float-right" onclick="parent.modx.popup({url:\'' . MODX_MANAGER_URL . '?a=102&id=' . $pluginid . '&tab=1\',title1:\'' . $cfgLabel . '\',icon:\'fa-cog\',iframe:\'iframe\',selector2:\'#tabConfig\',position:\'center center\',width:\'80%\',height:\'80%\',hide:0,hover:0,overlay:1,overlayclose:1})">' . $cfgIcon . '</a>';
         }
 
-        // Chunk + segnaposto disponibili nel chunk
+        // Chunk + placeholders available in the chunk
         $chunk = $WidgetChunk !== '' ? (string)$modx->getChunk($WidgetChunk) : '';
         $chunk = $modx->parseText($chunk, [
             'browser'  => $modx->getConfig('which_browser') ?: 'mcpuk',
@@ -106,26 +83,33 @@ switch ($e->name) {
             'pluginid' => $pluginid,
         ]);
 
-        // Icone: conversione per Evo 3.6+
-        if ($useEvoIcons) {
-            $chunk = preg_replace_callback('/class="([^"]*)"/', function ($m) {
-                return 'class="' . dashboardLinksFaToEvo($m[1]) . '"';
+        // Icons: <i class="tabler-NAME"></i> -> Tabler SVG (Evo 3.x)
+        // Font Awesome icons (fa fa-NAME) are left untouched
+        $titleIcon = '';
+        if ($hasSvg) {
+            $chunk = preg_replace_callback('/<i\s+class="[^"]*\btabler-([a-z0-9-]+)[^"]*"[^>]*>\s*<\/i>/', function ($m) {
+                $svg = dashboardLinksTabler($m[1]);
+                return $svg !== '' ? $svg : $m[0];
             }, $chunk);
-            // il template di Evo 3.6 aggiunge già "evo-icon" davanti all'icona del titolo
-            if (strpos($wdgicon, 'tabler-') !== 0) {
-                $wdgicon = implode(' ', array_diff(explode(' ', dashboardLinksFaToEvo($wdgicon)), ['evo-icon']));
+            // title icon: SVG in the title, empty icon field
+            if (strpos($wdgicon, 'tabler-') === 0) {
+                $titleIcon = dashboardLinksTabler(substr($wdgicon, 7));
+                if ($titleIcon !== '') {
+                    $wdgicon = '';
+                }
             }
         }
 
-        // stile nativo: stesse regole del widget Welcome, applicate a questo widget
+        // native style: same rules as the Welcome widget, applied to this widget
         $s = '.widgets #' . $widgetId;
         $css = '<style>'
             . $s . ' .wm_buttons{display:-ms-flexbox;display:flex;-ms-flex-wrap:wrap;flex-wrap:wrap;margin-bottom:1rem;padding:0;text-align:center;border-bottom:1px solid rgba(0,0,0,.05)}'
             . $s . ' .wm_button{max-width:50%;flex:0 0 50%}'
             . $s . ' .wm_button a{display:block;height:100%;padding:1rem 1rem .5rem;text-decoration:none;color:#646b7b;box-shadow:none;transition-duration:.5s}'
             . $s . ' .wm_button a:hover{color:#373b46;background-color:rgba(93,109,202,.16)}'
-            . $s . ' .wm_button a .fa,' . $s . ' .wm_button a .evo-icon{display:inline-block}'
+            . $s . ' .wm_button a .fa{display:inline-block}'
             . $s . ' .wm_button a svg{display:block;width:2rem;height:2rem;margin:0 auto .5rem auto}'
+            . $s . ' .card-header svg{width:18px;height:18px;vertical-align:middle;margin-right:.25em}'
             . $s . ' .wm_button a span{display:block;padding:.5em 0;line-height:1.1;font-size:12px;word-break:normal;overflow-wrap:normal;hyphens:none}'
             . $s . ' .dashSeparator{flex:0 0 100%;max-width:100%;height:0;border-top:1px solid rgba(0,0,0,.05)}'
             . '@media (min-width:568px){' . $s . ' .wm_button{max-width:25%;flex:0 0 25%}}'
@@ -144,7 +128,7 @@ switch ($e->name) {
             'id'        => $widgetId,
             'cols'      => 'col-md-' . $wdgsizex,
             'icon'      => $wdgicon,
-            'title'     => $wdgTitle . ' ' . $button_pl_config,
+            'title'     => $titleIcon . $wdgTitle . ' ' . $button_pl_config,
             'body'      => $body,
             'hide'      => '0',
         ];

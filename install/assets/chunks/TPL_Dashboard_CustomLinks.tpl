@@ -1,7 +1,7 @@
 /**
  * tpl_Dashboard_CustomLinks
  *
- * Shortcut links chunk for the DashboardLinks widget
+ * Example shortcut links for the DashboardLinks widget - Font Awesome icons (Evo 1.4.x)
  *
  * @category	chunk
  * @version 	4.0
@@ -10,11 +10,11 @@
  * @internal    @installset base
  */
 <div class="wm_buttons card-body">
-<!-- Nuovo articolo in una cartella: sostituisci "2" con l'id della cartella del blog -->
+<!-- Create a resource in a folder: replace "2" with your blog folder id -->
 <span class="wm_button">
 	<a target="main" href="index.php?a=4&pid=2"><i class="fa fa-pencil fa-2x fa-fw"></i><span>New Blog Post</span></a>
 </span>
-<!-- Modifica una risorsa: sostituisci "1" con l'id della risorsa -->
+<!-- Edit a resource: replace "1" with your resource id -->
 <span class="wm_button">
 	<a target="main" href="index.php?a=27&id=1"><i class="fa fa-home fa-2x fa-fw"></i><span>Edit HomePage</span></a>
 </span>
@@ -33,9 +33,9 @@
 <span class="wm_button">
 	<a target="main" href="media/browser/[+browser+]/browse.php?filemanager=media/browser/[+browser+]/browse.php&type=images"><i class="fa fa-picture-o fa-2x fa-fw"></i><span>[%images_management%]</span></a>
 </span>
-<!-- separatore orizzontale -->
+<!-- horizontal separator -->
 <div class="dashSeparator"></div>
-<!-- Doc Manager: "id=1" è l'id del modulo, controlla quello del tuo sito -->
+<!-- Doc Manager: "id=1" is the module id, check the one on your site -->
 <span class="wm_button">
 	<a target="main" href="index.php?a=112&id=1"><i class="fa fa-magic fa-2x fa-fw"></i><span>Doc Manager</span></a>
 </span>
