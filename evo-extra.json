@@ -1,0 +1,10 @@
+{
+  "name": "DashboardLinks",
+  "type": "plugin",
+  "name_in_evo": "DashboardLinks",
+  "category": "Widgets",
+  "description": "Dashboard Shortcut Links widget plugin for Evolution CMS",
+  "author": "Nicola1971",
+  "image": "assets/plugins/dashboardlinks/thumb.webp",
+  "featured": true
+}
