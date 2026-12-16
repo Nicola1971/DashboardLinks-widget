@@ -25,6 +25,8 @@ $wdgicon       = trim((string)($wdgicon ?? 'fa-link'));
 $wdgposition   = (int)($wdgposition ?? 1);
 $wdgsizex      = (string)($wdgsizex ?? '6');
 $WidgetChunk   = trim((string)($WidgetChunk ?? 'tpl_Dashboard_CustomLinks'));
+$CustomStyleUrl = trim((string)($CustomStyleUrl ?? ''));
+$CustomStyleChunk = trim((string)($CustomStyleChunk ?? ''));
 
 // Manager role and user
 $role = (string)($_SESSION['mgrRole'] ?? '');
@@ -58,6 +60,18 @@ if (!function_exists('dashboardLinksTabler')) {
 }
 
 switch ($e->name) {
+
+    case 'OnManagerMainFrameHeaderHTMLBlock':
+        // custom stylesheet: only if set, and only on the dashboard (a=2)
+        if ($CustomStyleUrl === '' || (string)($_GET['a'] ?? '') !== '2') {
+            break;
+        }
+        // relative path = relative to the site root
+        if (!preg_match('#^(https?:)?//#i', $CustomStyleUrl) && $CustomStyleUrl[0] !== '/') {
+            $CustomStyleUrl = MODX_SITE_URL . $CustomStyleUrl;
+        }
+        $e->output('<link rel="stylesheet" type="text/css" href="' . htmlspecialchars($CustomStyleUrl, ENT_QUOTES, 'UTF-8') . '">');
+        break;
 
     case 'OnManagerWelcomeHome':
         // plugin id
@@ -120,6 +134,13 @@ switch ($e->name) {
             . '.darkness ' . $s . ' .wm_button a:hover{background-color:rgba(255,255,255,.08);color:#e8e8e8}'
             . '.darkness ' . $s . ' .wm_buttons,.darkness ' . $s . ' .dashSeparator{border-color:#2b2e34}'
             . '</style>';
+        // custom styles from a chunk: printed after the native style, so they override it
+        if ($CustomStyleChunk !== '') {
+            $customCss = trim((string)$modx->getChunk($CustomStyleChunk));
+            if ($customCss !== '') {
+                $css .= stripos($customCss, '<style') === false ? '<style>' . $customCss . '</style>' : $customCss;
+            }
+        }
         $body = $css . $chunk;
 
         $widgets = [];
