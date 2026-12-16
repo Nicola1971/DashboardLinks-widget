@@ -5,6 +5,5 @@
   "category": "Widgets",
   "description": "Dashboard Shortcut Links widget plugin for Evolution CMS",
   "author": "Nicola1971",
-  "image": "assets/plugins/dashboardlinks/thumb.webp",
-  "featured": true
+  "image": "assets/plugins/dashboardlinks/thumb.webp"
 }
